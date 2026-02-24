@@ -1,0 +1,456 @@
+openapi: 3.1.0
+info:
+  title: Robsso UI BFF
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /ui/bootstrap:
+    get:
+      tags: [Ui]
+      operationId: getBootstrap
+      summary: Retorna bootstrap da UI
+      responses:
+        "200":
+          description: Bootstrap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BootstrapResponse"
+      security:
+        - bearerAuth: []
+  /ui/module/{moduleKey}:
+    get:
+      tags: [Ui]
+      operationId: getModuleSchema
+      summary: Retorna schema do módulo
+      parameters:
+        - name: moduleKey
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Module schema
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModuleSchema"
+      security:
+        - bearerAuth: []
+  /ui/preferences:
+    get:
+      tags: [Ui]
+      operationId: getPreferences
+      summary: Retorna preferências do usuário
+      responses:
+        "200":
+          description: Preferências
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPreferences"
+      security:
+        - bearerAuth: []
+    put:
+      tags: [Ui]
+      operationId: updatePreferences
+      summary: Atualiza preferências do usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserPreferences"
+      responses:
+        "200":
+          description: Preferências atualizadas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPreferences"
+      security:
+        - bearerAuth: []
+  /ui/reload-schema:
+    post:
+      tags: [Ui]
+      operationId: reloadSchema
+      summary: Recarrega schemas
+      responses:
+        "204":
+          description: Recarregado
+      security:
+        - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    BootstrapResponse:
+      type: object
+      properties:
+        app:
+          $ref: "#/components/schemas/AppConfig"
+        user:
+          $ref: "#/components/schemas/UserContext"
+        preferences:
+          $ref: "#/components/schemas/UserPreferences"
+        modules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleSchema"
+      required: [app, user, preferences, modules]
+    AppConfig:
+      type: object
+      properties:
+        key:
+          type: string
+        version:
+          type: string
+        build:
+          type: string
+        shell:
+          $ref: "#/components/schemas/ShellConfig"
+      required: [key, version]
+    ShellConfig:
+      type: object
+      properties:
+        header:
+          $ref: "#/components/schemas/HeaderConfig"
+        sidebar:
+          $ref: "#/components/schemas/SidebarConfig"
+    HeaderConfig:
+      type: object
+      properties:
+        showUserMenu:
+          type: boolean
+        showNotifications:
+          type: boolean
+    SidebarConfig:
+      type: object
+      properties:
+        collapsedDefault:
+          type: boolean
+    UserContext:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      required: [id, roles, permissions]
+    UserPreferences:
+      type: object
+      properties:
+        theme:
+          type: string
+        density:
+          type: string
+        language:
+          type: string
+        homeModule:
+          type: string
+        favorites:
+          type: array
+          items:
+            type: string
+    ModuleSchema:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        icon:
+          type: string
+        order:
+          type: integer
+          format: int32
+        entryRoute:
+          type: string
+        requiredAny:
+          type: array
+          items:
+            type: string
+        requiredAll:
+          type: array
+          items:
+            type: string
+        pages:
+          type: array
+          items:
+            $ref: "#/components/schemas/PageSchema"
+      required: [key, pages]
+    PageSchema:
+      type: object
+      properties:
+        key:
+          type: string
+        type:
+          type: string
+        route:
+          type: string
+        label:
+          type: string
+        icon:
+          type: string
+        order:
+          type: integer
+          format: int32
+        requiredAny:
+          type: array
+          items:
+            type: string
+        requiredAll:
+          type: array
+          items:
+            type: string
+        tiles:
+          type: array
+          items:
+            $ref: "#/components/schemas/TileSchema"
+        dataSource:
+          $ref: "#/components/schemas/DataSourceSchema"
+        permissions:
+          $ref: "#/components/schemas/PermissionsSchema"
+        grid:
+          $ref: "#/components/schemas/GridSchema"
+        forms:
+          $ref: "#/components/schemas/FormSchema"
+    TileSchema:
+      type: object
+      properties:
+        label:
+          type: string
+        route:
+          type: string
+        icon:
+          type: string
+        requiredAny:
+          type: array
+          items:
+            type: string
+        requiredAll:
+          type: array
+          items:
+            type: string
+    DataSourceSchema:
+      type: object
+      properties:
+        service:
+          type: string
+        resource:
+          type: string
+        list:
+          $ref: "#/components/schemas/DataSourceAction"
+        get:
+          $ref: "#/components/schemas/DataSourceAction"
+        create:
+          $ref: "#/components/schemas/DataSourceAction"
+        update:
+          $ref: "#/components/schemas/DataSourceAction"
+        delete:
+          $ref: "#/components/schemas/DataSourceAction"
+    DataSourceAction:
+      type: object
+      properties:
+        method:
+          type: string
+        path:
+          type: string
+        query:
+          type: array
+          items:
+            type: string
+    PermissionsSchema:
+      type: object
+      properties:
+        view:
+          type: array
+          items:
+            type: string
+        create:
+          type: array
+          items:
+            type: string
+        edit:
+          type: array
+          items:
+            type: string
+        delete:
+          type: array
+          items:
+            type: string
+    GridSchema:
+      type: object
+      properties:
+        rowId:
+          type: string
+        defaultSort:
+          type: array
+          items:
+            $ref: "#/components/schemas/SortSchema"
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/GridColumnSchema"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/GridActionSchema"
+        topBar:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopBarActionSchema"
+    SortSchema:
+      type: object
+      properties:
+        field:
+          type: string
+        dir:
+          type: string
+    GridColumnSchema:
+      type: object
+      properties:
+        field:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+    GridActionSchema:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        icon:
+          type: string
+        type:
+          type: string
+        to:
+          type: string
+        requiredAny:
+          type: array
+          items:
+            type: string
+        requiredAll:
+          type: array
+          items:
+            type: string
+    TopBarActionSchema:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        icon:
+          type: string
+        type:
+          type: string
+        to:
+          type: string
+        requiredAny:
+          type: array
+          items:
+            type: string
+        requiredAll:
+          type: array
+          items:
+            type: string
+    FormSchema:
+      type: object
+      properties:
+        create:
+          $ref: "#/components/schemas/FormDefinition"
+        edit:
+          $ref: "#/components/schemas/FormDefinition"
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssignmentSchema"
+    FormDefinition:
+      type: object
+      properties:
+        route:
+          type: string
+        title:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/FormFieldSchema"
+        submit:
+          $ref: "#/components/schemas/DataSourceAction"
+        afterSave:
+          $ref: "#/components/schemas/AfterSaveSchema"
+    AfterSaveSchema:
+      type: object
+      properties:
+        route:
+          type: string
+    FormFieldSchema:
+      type: object
+      properties:
+        name:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+        required:
+          type: boolean
+        default:
+          type: string
+    AssignmentSchema:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+        source:
+          $ref: "#/components/schemas/AssignmentEndpoint"
+        load:
+          $ref: "#/components/schemas/AssignmentEndpoint"
+        save:
+          $ref: "#/components/schemas/AssignmentEndpoint"
+        requiredAny:
+          type: array
+          items:
+            type: string
+        requiredAll:
+          type: array
+          items:
+            type: string
+    AssignmentEndpoint:
+      type: object
+      properties:
+        method:
+          type: string
+        path:
+          type: string
+        map:
+          $ref: "#/components/schemas/AssignmentMap"
+    AssignmentMap:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string

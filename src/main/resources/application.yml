@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: robsso-ui-bff
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /robsso-ui-bff
+
+# Authorization Server
+auth:
+  server:
+    base-url: http://localhost:8087/authorization-server
+
+security:
+  jwt:
+    jwk-set-uri: ${auth.server.base-url}/.well-known/jwks.json
+
+# Secrets Manager (Localstack)
+secrets:
+  endpoint: http://localhost:4566
+  region: us-east-1
+  access-key: test
+  secret-key: test
+  mongo-name: robsso/mongo
+  redis-name: robsso/redis
+
+# Cache
+cache:
+  bootstrap:
+    ttl-seconds: 60
+  schema:
+    ttl-seconds: 300
+
+# Actuator / Prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# App config
+app:
+  key: robsso-pdv
+  version: 1.0.0
+  build: 2026-02-24
+  show-user-menu: true
+  show-notifications: true
+  sidebar-collapsed-default: false
