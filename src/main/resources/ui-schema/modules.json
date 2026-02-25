@@ -1,0 +1,317 @@
+[
+  {
+    "moduleKey": "admin",
+    "version": "1.0.0",
+    "schema": {
+      "key": "admin",
+      "label": "Administração",
+      "icon": "shield",
+      "order": 10,
+      "entryRoute": "/admin",
+      "requiredAny": ["as.admin.access"],
+      "pages": [
+        {
+          "key": "admin.home",
+          "type": "hub",
+          "route": "/admin",
+          "label": "Painel",
+          "icon": "grid",
+          "order": 1,
+          "tiles": [
+            {
+              "label": "Usuários",
+              "route": "/admin/users",
+              "icon": "users",
+              "requiredAny": ["as.user.read"]
+            },
+            {
+              "label": "Roles",
+              "route": "/admin/roles",
+              "icon": "lock",
+              "requiredAny": ["as.role.read"]
+            },
+            {
+              "label": "Permissões",
+              "route": "/admin/permissions",
+              "icon": "key",
+              "requiredAny": ["as.permission.read"]
+            }
+          ]
+        },
+        {
+          "key": "admin.users",
+          "type": "grid",
+          "route": "/admin/users",
+          "label": "Usuários",
+          "icon": "users",
+          "order": 2,
+          "dataSource": {
+            "service": "bff",
+            "resource": "users",
+            "list": {
+              "method": "GET",
+              "path": "/admin/users",
+              "query": ["page", "size", "q", "sort"]
+            },
+            "get": { "method": "GET", "path": "/admin/users/{id}" }
+          },
+          "permissions": {
+            "view": ["as.user.read"]
+          },
+          "grid": {
+            "rowId": "id",
+            "defaultSort": [{ "field": "username", "dir": "asc" }],
+            "columns": [
+              { "field": "username", "label": "Usuário", "type": "text" },
+              { "field": "email", "label": "E-mail", "type": "text" },
+              { "field": "enabled", "label": "Ativo", "type": "boolean" }
+            ],
+            "actions": [
+              {
+                "key": "detail",
+                "label": "Detalhe",
+                "icon": "eye",
+                "type": "route",
+                "to": "/admin/users/{id}",
+                "requiredAny": ["as.user.read"]
+              }
+            ]
+          },
+          "forms": {
+            "assignments": [
+              {
+                "key": "user.roles",
+                "title": "Roles do usuário",
+                "type": "multiSelect",
+                "source": {
+                  "method": "GET",
+                  "path": "/admin/roles",
+                  "map": { "value": "id", "label": "name" }
+                },
+                "load": {
+                  "method": "GET",
+                  "path": "/admin/users/{id}/roles",
+                  "map": { "value": "id", "label": "name" }
+                },
+                "save": { "method": "POST", "path": "/admin/users/{id}/roles" },
+                "requiredAny": ["as.user.role.assign"]
+              },
+              {
+                "key": "user.permissions",
+                "title": "Permissões do usuário",
+                "type": "multiSelect",
+                "source": {
+                  "method": "GET",
+                  "path": "/admin/permissions",
+                  "map": { "value": "id", "label": "name" }
+                },
+                "load": {
+                  "method": "GET",
+                  "path": "/admin/users/{id}/permissions",
+                  "map": { "value": "id", "label": "name" }
+                },
+                "save": {
+                  "method": "POST",
+                  "path": "/admin/users/{id}/permissions"
+                },
+                "requiredAny": ["as.user.permission.assign"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "admin.roles",
+          "type": "grid",
+          "route": "/admin/roles",
+          "label": "Roles",
+          "icon": "lock",
+          "order": 3,
+          "dataSource": {
+            "service": "bff",
+            "resource": "roles",
+            "list": { "method": "GET", "path": "/admin/roles" },
+            "get": { "method": "GET", "path": "/admin/roles/{id}" },
+            "create": { "method": "POST", "path": "/admin/roles" },
+            "update": { "method": "PUT", "path": "/admin/roles/{id}" },
+            "delete": { "method": "DELETE", "path": "/admin/roles/{id}" }
+          },
+          "grid": {
+            "rowId": "id",
+            "columns": [{ "field": "name", "label": "Nome", "type": "text" }],
+            "topBar": [
+              {
+                "key": "create",
+                "label": "Nova role",
+                "icon": "plus",
+                "type": "route",
+                "to": "/admin/roles/new",
+                "requiredAny": ["as.role.create"]
+              }
+            ],
+            "actions": [
+              {
+                "key": "detail",
+                "label": "Detalhe",
+                "icon": "eye",
+                "type": "route",
+                "to": "/admin/roles/{id}",
+                "requiredAny": ["as.role.read"]
+              },
+              {
+                "key": "edit",
+                "label": "Editar",
+                "icon": "edit",
+                "type": "route",
+                "to": "/admin/roles/{id}/edit",
+                "requiredAny": ["as.role.update"]
+              },
+              {
+                "key": "delete",
+                "label": "Excluir",
+                "icon": "trash",
+                "type": "confirmDelete",
+                "requiredAny": ["as.role.delete"]
+              }
+            ]
+          },
+          "forms": {
+            "create": {
+              "route": "/admin/roles/new",
+              "title": "Criar role",
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Nome",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit": { "method": "POST", "path": "/admin/roles" },
+              "afterSave": { "route": "/admin/roles/{id}/edit" }
+            },
+            "edit": {
+              "route": "/admin/roles/{id}/edit",
+              "title": "Editar role",
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Nome",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit": { "method": "PUT", "path": "/admin/roles/{id}" }
+            },
+            "assignments": [
+              {
+                "key": "role.permissions",
+                "title": "Permissões da role",
+                "type": "multiSelect",
+                "source": {
+                  "method": "GET",
+                  "path": "/admin/permissions",
+                  "map": { "value": "id", "label": "name" }
+                },
+                "load": {
+                  "method": "GET",
+                  "path": "/admin/roles/{id}/permissions",
+                  "map": { "value": "id", "label": "name" }
+                },
+                "save": {
+                  "method": "POST",
+                  "path": "/admin/roles/{id}/permissions"
+                },
+                "requiredAny": ["as.role.permission.assign"]
+              }
+            ]
+          }
+        },
+        {
+          "key": "admin.permissions",
+          "type": "grid",
+          "route": "/admin/permissions",
+          "label": "Permissões",
+          "icon": "key",
+          "order": 4,
+          "dataSource": {
+            "service": "bff",
+            "resource": "permissions",
+            "list": { "method": "GET", "path": "/admin/permissions" },
+            "get": { "method": "GET", "path": "/admin/permissions/{id}" },
+            "create": { "method": "POST", "path": "/admin/permissions" },
+            "update": { "method": "PUT", "path": "/admin/permissions/{id}" },
+            "delete": { "method": "DELETE", "path": "/admin/permissions/{id}" }
+          },
+          "grid": {
+            "rowId": "id",
+            "columns": [{ "field": "name", "label": "Nome", "type": "text" }],
+            "topBar": [
+              {
+                "key": "create",
+                "label": "Nova permissão",
+                "icon": "plus",
+                "type": "route",
+                "to": "/admin/permissions/new",
+                "requiredAny": ["as.permission.create"]
+              }
+            ],
+            "actions": [
+              {
+                "key": "detail",
+                "label": "Detalhe",
+                "icon": "eye",
+                "type": "route",
+                "to": "/admin/permissions/{id}",
+                "requiredAny": ["as.permission.read"]
+              },
+              {
+                "key": "edit",
+                "label": "Editar",
+                "icon": "edit",
+                "type": "route",
+                "to": "/admin/permissions/{id}/edit",
+                "requiredAny": ["as.permission.update"]
+              },
+              {
+                "key": "delete",
+                "label": "Excluir",
+                "icon": "trash",
+                "type": "confirmDelete",
+                "requiredAny": ["as.permission.delete"]
+              }
+            ]
+          },
+          "forms": {
+            "create": {
+              "route": "/admin/permissions/new",
+              "title": "Criar permissão",
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Nome",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit": { "method": "POST", "path": "/admin/permissions" },
+              "afterSave": { "route": "/admin/permissions/{id}/edit" }
+            },
+            "edit": {
+              "route": "/admin/permissions/{id}/edit",
+              "title": "Editar permissão",
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Nome",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit": { "method": "PUT", "path": "/admin/permissions/{id}" }
+            }
+          }
+        }
+      ]
+    }
+  }
+]
