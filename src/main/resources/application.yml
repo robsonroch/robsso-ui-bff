@@ -1,6 +1,15 @@
 spring:
   application:
     name: robsso-ui-bff
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          authorizationServerClient:
+            connectTimeout: 3000
+            readTimeout: 5000
 
 server:
   port: ${SERVER_PORT:8080}
@@ -32,6 +41,27 @@ cache:
   schema:
     ttl-seconds: 300
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      authorizationServer:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  retry:
+    instances:
+      authorizationServerGet:
+        maxAttempts: 3
+        waitDuration: 200ms
+        retryExceptions:
+          - feign.RetryableException
+          - java.io.IOException
+  timelimiter:
+    instances:
+      authorizationServerCritical:
+        timeoutDuration: 3s
+
 # Actuator / Prometheus
 management:
   endpoints:
@@ -41,6 +71,9 @@ management:
   endpoint:
     health:
       show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
 
 # App config
 app:
@@ -50,3 +83,5 @@ app:
   show-user-menu: true
   show-notifications: true
   sidebar-collapsed-default: false
+  cors:
+    allowed-origins: http://localhost:5173
